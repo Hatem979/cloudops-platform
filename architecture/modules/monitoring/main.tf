@@ -44,7 +44,7 @@ resource "aws_cloudwatch_metric_alarm" "unhealthy_hosts" {
 
   tags = merge(var.common_tags, { Tier = "Monitoring" })
 }
-  
+
 
 
 #  ASG / instance alarms 

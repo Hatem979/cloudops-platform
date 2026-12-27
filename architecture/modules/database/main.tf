@@ -99,7 +99,7 @@ resource "aws_db_instance" "mysql_db" {
   apply_immediately          = true
 
   # Observability: Enhanced Monitoring + logs.
- 
+
   performance_insights_enabled          = var.enable_performance_insights
   performance_insights_retention_period = var.enable_performance_insights ? 7 : null
   performance_insights_kms_key_id       = var.enable_performance_insights ? var.kms_key_arn : null
