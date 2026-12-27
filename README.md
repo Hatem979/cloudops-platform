@@ -19,18 +19,16 @@ The platform serves a live application at **www.hatem99.cv** through CloudFront 
 
 ### Request path
 
-```text
-Users
-  → Route 53 (hatem99.cv, alias A/AAAA)
-  → CloudFront (HTTPS, caching disabled for the dynamic app)
-      + AWS WAF (managed rule sets + per-IP rate limiting)
-      + ACM certificate (*.hatem99.cv)
-  → Application Load Balancer (HTTPS 443)
-      - accepts traffic only from CloudFront's managed prefix list
-      - verifies a secret X-Origin-Verify header injected by CloudFront
-  → EC2 Auto Scaling Group (private subnets, 2 AZs)
-      Nginx (static frontend + reverse proxy) → Flask/Gunicorn API
-  → RDS MySQL 8.4 Multi-AZ (private DB subnets, synchronous standby)
+```mermaid
+flowchart LR
+    U["Users"] --> R["Route 53<br/>hatem99.cv · alias A/AAAA"]
+    R --> CF["CloudFront<br/>HTTPS · caching disabled"]
+    CF --> ALB["Application Load Balancer<br/>HTTPS 443 · CloudFront prefix list only<br/>X-Origin-Verify header check"]
+    ALB --> EC2["EC2 Auto Scaling Group<br/>private subnets · 2 AZs<br/>Nginx → Flask / Gunicorn"]
+    EC2 --> DB[("RDS MySQL 8.4 Multi-AZ<br/>private DB subnets<br/>synchronous standby")]
+    WAF["AWS WAF<br/>managed rules + rate limit"] -.-> CF
+    ACM["ACM certificate<br/>*.hatem99.cv"] -.-> CF
+    ACM -.-> ALB
 ```
 
 ### Network design
@@ -112,7 +110,7 @@ Manual dispatch ──► Terraform plan ──► ⏸ approval gate ──► T
 ```
 
 - **OIDC federation, no stored keys.** GitHub Actions assumes an AWS IAM role via OpenID Connect, exchanging a short-lived signed token for temporary credentials. The role's trust policy is pinned to this exact repository. There are no AWS access keys in GitHub — nothing long-lived to leak or rotate.
-- **Secrets stay secret.** The origin-verification secret and alert email are injected from GitHub Secrets as Terraform variables; non-sensitive values (CIDRs, AZs) are plain workflow environment variables. `terraform.tfvars` is gitignored and never leaves the operator's machine.
+- **Secrets stay secret.** The origin-verification secret and alert email are injected from GitHub Secrets as Terraform variables; non-sensitive values (CIDRs, AZs) are plain workflow environment variables. `terraform.tfvars` is gitignored and never leaves my machine.
 - **Apply is a human decision.** The apply job runs only on manual dispatch with `apply` selected, waits for the plan job, and then pauses at a GitHub Environment protection rule until the owner approves. A bad merge can fail CI or produce a scary plan — it can never silently destroy infrastructure.
 - **State locking is respected.** Plans and applies run against the remote S3 state with native locking, so the pipeline and a local operator can never write state concurrently.
 
@@ -153,20 +151,20 @@ Full write-ups with timelines and evidence live in [`testing-scenarios/`](testin
 
 ## Getting started
 
-> ⚠️ **Cost warning:** running this stack continuously costs roughly **$4.5–6/day** (two NAT Gateways are about half). Use the teardown script when you are done experimenting.
+> ⚠️ **Cost warning:** running this stack continuously costs roughly **$4.5–6/day** (two NAT Gateways are about half). I use the teardown script when I am done experimenting.
 
 ### Prerequisites
 
 - An AWS account with administrator access for the initial setup
 - Terraform `>= 1.10.0` and the AWS CLI configured locally
-- A domain you control (for Route 53 + ACM), or adapt the DNS/CDN modules
+- A domain under my control (for Route 53 + ACM)
 
 ### 1. Bootstrap remote state (once)
 
 ```bash
 cd architecture/bootstrap
 terraform init
-terraform apply -var="bucket_name=<your-unique-state-bucket>"
+terraform apply -var="bucket_name=<my-unique-state-bucket>"
 ```
 
 ### 2. Configure the environment
@@ -192,7 +190,7 @@ Then create the application database user inside the VPC (automated via SSM Run 
 python3 ../../scripts/bootstrap-app-db-user.py
 ```
 
-> First deployment also requires pointing your registrar's nameservers at the Route 53 hosted zone outputs, and confirming the SNS email subscription so alarms can reach you.
+> First deployment also required pointing my registrar's nameservers at the Route 53 hosted zone outputs, and confirming the SNS email subscription so alarms reach my inbox.
 
 ### 4. Operate
 
@@ -201,12 +199,12 @@ python3 ../../scripts/bootstrap-app-db-user.py
 ./teardown.sh    # destroy expensive resources, keep zone/cert/KMS
 ```
 
-### 5. Enable CI/CD in your fork
+### 5. How I enabled CI/CD
 
 1. Create an IAM OIDC identity provider for `token.actions.githubusercontent.com` with audience `sts.amazonaws.com`.
-2. Create a role (e.g. `github-actions-cloudops`) trusting that provider, restricted to your repository in the `sub` condition, with permissions sufficient for Terraform.
+2. Create a role (e.g. `github-actions-cloudops`) trusting that provider, restricted to my repository in the `sub` condition, with permissions sufficient for Terraform.
 3. Put the role ARN in `.github/workflows/cd.yml`, and add `ORIGIN_HEADER_SECRET` and `ALERT_EMAIL` as GitHub repository secrets.
-4. Create a `production` GitHub Environment with yourself as a required reviewer.
+4. Create a `production` GitHub Environment with myself as the required reviewer.
 
 CI runs with no setup at all; CD stays inert until the role and secrets exist.
 
