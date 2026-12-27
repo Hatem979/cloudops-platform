@@ -19,6 +19,8 @@ permissions:
 env:
   TF_VAR_origin_header_secret: ${{ secrets.ORIGIN_HEADER_SECRET }}
   TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+  TF_VAR_availability_zones: '["us-east-1a", "us-east-1b"]'
+
 
 jobs:
   plan:
@@ -46,7 +48,7 @@ jobs:
         run: terraform init
 
       - name: Plan
-        run: terraform plan -no-color
+        run: terraform plan -no-color  -input=false
 
   apply:
     name: Terraform apply
@@ -76,4 +78,4 @@ jobs:
       run: terraform init
 
     - name: Apply
-      run: terraform apply -auto-approve -no-color        
+      run: terraform apply -auto-approve -no-color  -input=false        
