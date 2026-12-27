@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cloudops-platform</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e6edf3;
+      --muted: #8b98a9;
+      --accent: #ff9900;
+      --accent-2: #38bdf8;
+      --ok: #34d399;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(800px 450px at 90% 0%, rgba(255, 153, 0, 0.14), transparent 60%),
+        var(--bg);
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    header { text-align: center; margin-bottom: 1.75rem; }
+    .logo { font-size: 2.4rem; line-height: 1; }
+    h1 {
+      margin: 0.4rem 0 0.3rem;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .subtitle { color: var(--muted); margin: 0; font-size: 0.95rem; }
+    .arch {
+      display: flex; flex-wrap: wrap; gap: 0.45rem;
+      justify-content: center; align-items: center;
+      margin: 1.4rem 0 0.25rem;
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .arch .node {
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.25rem; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.4rem;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .card.full { grid-column: 1 / -1; }
+    .card h2 {
+      margin: 0 0 0.9rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .row {
+      display: flex; justify-content: space-between; gap: 1rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+      font-size: 0.95rem;
+    }
+    .row:last-of-type { border-bottom: none; }
+    .row .label { color: var(--muted); }
+    .row .value { font-family: Consolas, "SF Mono", monospace; font-size: 0.9rem; text-align: right; word-break: break-all; }
+    .hint { color: var(--muted); font-size: 0.82rem; margin: 0.8rem 0 0; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 600; font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+    .badge.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.4); }
+    .badge.ok .dot { background: var(--ok); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); animation: pulse 2s infinite; }
+    .badge.error { color: var(--error); border-color: rgba(248, 113, 113, 0.4); }
+    .badge.error .dot { background: var(--error); }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    form { display: flex; gap: 0.6rem; }
+    input {
+      flex: 1;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+    button {
+      padding: 0.7rem 1.3rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #ff7a00);
+      color: #1a1205;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: scale(0.97); }
+    ul { list-style: none; margin: 1rem 0 0; padding: 0; }
+    li {
+      display: flex; justify-content: space-between; gap: 1rem;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 0.5rem;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-2);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 0.95rem;
+    }
+    li small { color: var(--muted); white-space: nowrap; font-size: 0.8rem; padding-top: 0.15rem; }
+    li.empty, li.error-item { border-left-color: var(--muted); color: var(--muted); justify-content: center; }
+    li.error-item { border-left-color: var(--error); color: var(--error); }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 2rem; }
+    footer code { color: var(--accent-2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">☁️</div>
+      <h1>cloudops-platform</h1>
+      <p class="subtitle">Production-like AWS infrastructure, built with Terraform</p>
+      <div class="arch">
+        <span class="node">Route 53</span> →
+        <span class="node">CloudFront</span> →
+        <span class="node">ALB</span> →
+        <span class="node">EC2 Auto Scaling</span> →
+        <span class="node">RDS MySQL</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>🖥️ Instance</h2>
+        <div class="row"><span class="label">Instance ID</span><span class="value" id="instance-id">loading…</span></div>
+        <div class="row"><span class="label">Availability Zone</span><span class="value" id="az">loading…</span></div>
+        <div class="row"><span class="label">Private IP</span><span class="value" id="private-ip">loading…</span></div>
+        <p class="hint">Refresh the page — the ALB alternates between instances.</p>
+      </div>
+
+      <div class="card">
+        <h2>🗄️ Database</h2>
+        <span class="badge" id="db-status"><span class="dot"></span><span id="db-status-text">checking…</span></span>
+        <p class="hint">Live round-trip check against RDS MySQL in the private DB subnets.</p>
+      </div>
+
+      <div class="card full">
+        <h2>📝 Notes</h2>
+        <form id="note-form">
+          <input id="note-body" type="text" placeholder="Write a note…" maxlength="255" required>
+          <button type="submit">Add</button>
+        </form>
+        <ul id="notes"></ul>
+        <p class="hint">Notes are stored in RDS, so they survive refreshes and instance replacement.</p>
+      </div>
+    </div>
+
+    <footer>Deployed with <code>Terraform</code> · Monitored with <code>CloudWatch</code> · Served over HTTPS via <code>CloudFront</code></footer>
+  </div>
+
+  <script>
+    async function loadInstance() {
+      try {
+        const res = await fetch('/api/instance');
+        const data = await res.json();
+        document.getElementById('instance-id').textContent = data.instance_id;
+        document.getElementById('az').textContent = data.availability_zone;
+        document.getElementById('private-ip').textContent = data.private_ip;
+      } catch (e) {
+        document.getElementById('instance-id').textContent = 'unavailable';
+      }
+    }
+
+    async function loadDbStatus() {
+      const badge = document.getElementById('db-status');
+      const text = document.getElementById('db-status-text');
+      try {
+        const res = await fetch('/api/health/db');
+        const data = await res.json();
+        if (res.ok) {
+          text.textContent = 'connected (' + data.latency_ms + ' ms)';
+          badge.className = 'badge ok';
+        } else {
+          text.textContent = 'error: ' + data.error;
+          badge.className = 'badge error';
+        }
+      } catch (e) {
+        text.textContent = 'unreachable';
+        badge.className = 'badge error';
+      }
+    }
+
+    async function loadNotes() {
+      const list = document.getElementById('notes');
+      try {
+        const res = await fetch('/api/notes');
+        const data = await res.json();
+        list.innerHTML = '';
+        const notes = data.notes || [];
+        if (notes.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'empty';
+          li.textContent = 'No notes yet — add the first one above.';
+          list.appendChild(li);
+          return;
+        }
+        notes.forEach(note => {
+          const li = document.createElement('li');
+          const body = document.createElement('span');
+          body.textContent = note.body;
+          const small = document.createElement('small');
+          small.textContent = note.created_at;
+          li.appendChild(body);
+          li.appendChild(small);
+          list.appendChild(li);
+        });
+      } catch (e) {
+        list.innerHTML = '<li class="error-item">Could not load notes</li>';
+      }
+    }
+
+    document.getElementById('note-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const input = document.getElementById('note-body');
+      await fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: input.value })
+      });
+      input.value = '';
+      loadNotes();
+    });
+
+    loadInstance();
+    loadDbStatus();
+    loadNotes();
+  </script>
+</body>
+</html>

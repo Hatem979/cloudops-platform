@@ -1,0 +1,32 @@
+# Terraform state 
+*.tfstate
+*.tfstate.*
+
+# Terraform working directory 
+.terraform/
+
+# Variable files 
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Crash logs and plan files
+crash.log
+crash.*.log
+*.tfplan
+
+# Local overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
